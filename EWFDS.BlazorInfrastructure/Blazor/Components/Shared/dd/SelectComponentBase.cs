@@ -31,7 +31,26 @@ public abstract class SelectComponentBase<TItem> : ComponentBase
     [Parameter]
     public EventCallback<int> SelectedKeyChanged { get; set; }
 
+    /// <summary>
+    /// When true, the component renders as read-only display text once a value
+    /// is selected. When false (default), the dropdown always remains editable
+    /// so the user can change their selection.
+    /// </summary>
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
     #endregion Parameters
+
+    #region Computed State
+
+    /// <summary>
+    /// Indicates whether the component should render as display-only plain text
+    /// instead of an editable dropdown. Only true when explicitly in read-only
+    /// mode and a value has been selected.
+    /// </summary>
+    protected bool ShowAsPlainText => ReadOnly && SelectedKey > 0;
+
+    #endregion Computed State
 
     #region Protected Fields (for use in derived .razor files)
 
@@ -99,6 +118,13 @@ public abstract class SelectComponentBase<TItem> : ComponentBase
         await LoadData();
     }
 
+    protected override void OnParametersSet()
+    {
+        // Sync the dropdown selection when the parent sets/updates SelectedKey
+        // (e.g. after an existing record is loaded asynchronously).
+        SyncSelection();
+    }
+
     #endregion Lifecycle Methods
 
     #region Data Loading
@@ -127,12 +153,8 @@ public abstract class SelectComponentBase<TItem> : ComponentBase
                 .Select(item => new SelectOption(GetKey(item).ToString(), GetText(item)))
                 .ToList();
 
-            // If SelectedKey > 0, find and set the display text
-            if (SelectedKey > 0)
-            {
-                var match = items.FirstOrDefault(item => GetKey(item) == SelectedKey);
-                DisplayText = match != null ? GetText(match) : string.Empty;
-            }
+            // Sync the selected value/display text now that options are available.
+            SyncSelection();
         }
         catch (Exception ex)
         {
@@ -142,6 +164,28 @@ public abstract class SelectComponentBase<TItem> : ComponentBase
         finally
         {
             IsLoading = false;
+        }
+    }
+
+    /// <summary>
+    /// Synchronizes the dropdown's selected value and display text with the
+    /// current SelectedKey parameter. Safe to call before options are loaded.
+    /// </summary>
+    private void SyncSelection()
+    {
+        if (SelectedKey > 0)
+        {
+            SelectedValue = SelectedKey.ToString();
+            var match = Options.FirstOrDefault(o => o.Value == SelectedValue);
+            if (match != null)
+            {
+                DisplayText = match.Text;
+            }
+        }
+        else
+        {
+            SelectedValue = string.Empty;
+            DisplayText = string.Empty;
         }
     }
 

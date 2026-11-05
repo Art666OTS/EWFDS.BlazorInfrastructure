@@ -1,25 +1,26 @@
-@using EWFDS.BlazorInfrastructure.Blazor.Components.Shared.dd
+@using Telerik.Blazor.Components
+@inherits SelectComponentBase<EWFDSBL8.Library.Shared.LookupOption>
 
-@if (isLoading)
+@if (IsLoading)
 {
     <span class="text-muted"><em>Loading...</em></span>
 }
-else if (!string.IsNullOrEmpty(errorMessage))
+else if (!string.IsNullOrWhiteSpace(ErrorMessage))
 {
-    <span class="text-danger">@errorMessage</span>
+    <span class="text-danger">@ErrorMessage</span>
 }
-else if (BTID > 0)
+else if (ShowAsPlainText)
 {
-    <span class="form-control-plaintext">@binTypeDesc</span>
+    <span class="form-control-plaintext">@DisplayText</span>
 }
 else
 {
-    <TelerikDropDownList Data="@binTypeOptions"
-                         Value="@selectedValue"
+    <TelerikDropDownList Data="@Options"
+                         Value="@SelectedValue"
                          ValueChanged="@((string val) => OnValueChanged(val))"
                          TextField="Text"
                          ValueField="Value"
-                         DefaultText="Select Type"
+                         DefaultText="@DefaultText"
                          Width="100%">
     </TelerikDropDownList>
 }

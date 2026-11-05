@@ -20,10 +20,10 @@
     <PackageReference Include="Serilog.Sinks.Async" Version="2.1.0" />
     <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
+    <PackageReference Include="Telerik.Reporting.Services.AspNetCore" Version="20.2.26.812" />
     <PackageReference Include="Telerik.UI.for.Blazor">
       <Version>15.0.1</Version>
     </PackageReference>
-    <PackageReference Include="Telerik.Reporting.Services.AspNetCore" Version="20.2.26.812" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\EWFDSBL8\EWFDSBL8.csproj" />

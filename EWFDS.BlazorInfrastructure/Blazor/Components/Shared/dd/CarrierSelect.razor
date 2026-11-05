@@ -9,7 +9,7 @@ else if (!string.IsNullOrWhiteSpace(ErrorMessage))
 {
     <span class="text-danger">@ErrorMessage</span>
 }
-else if (SelectedKey > 0)
+else if (ShowAsPlainText)
 {
     <span class="form-control-plaintext">@DisplayText</span>
 }
