@@ -254,7 +254,7 @@ namespace EWFDS.Infrastructure.Common.Hosting
         }
 
         /// <summary>
-        /// Run all startup validation checks (common + Blazor) and map health endpoints.
+        /// Run all startup validation checks (common + Blazor) and map health and schema diagnostic endpoints.
         /// Throws if a fatal configuration or connectivity issue is detected.
         /// <para>
         /// This is a convenience aggregate that runs <see cref="ValidateBlazorInfrastructure"/>
@@ -269,6 +269,10 @@ namespace EWFDS.Infrastructure.Common.Hosting
             // at the end of the core validation is only logged once every check has passed.
             app.ValidateBlazorInfrastructure();
             app.ValidateCoreInfrastructure(logsDirPath);
+
+            // Schema reports can include database and DAL error details, so require a signed-in user.
+            app.MapSchemaHealthEndpoints().RequireAuthorization();
+
             return app;
         }
 
