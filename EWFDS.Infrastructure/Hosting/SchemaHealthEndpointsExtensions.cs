@@ -51,7 +51,7 @@ public static class SchemaHealthEndpointsExtensions
             return Results.Text($"No business object named '{businessObject}' was found.", "text/plain");
         }
 
-        var report = SchemaHealthChecker.FormatReport(results);
+        var report = SchemaHealthChecker.FormatReport(results, kind == ObjectKind.Table ? checker.RunUniqueIndexReport() : null);
         var failureCount = results.Count(r => r.HasFailure);
         if (failureCount > 0)
         {
