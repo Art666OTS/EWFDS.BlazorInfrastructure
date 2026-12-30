@@ -1,6 +1,7 @@
 using EWFDS.Infrastructure.Common.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace EWFDS.BlazorInfrastructure.Blazor.Authentication;
@@ -13,22 +14,26 @@ public class BlazorCookieLoginMiddleware
 {
     private readonly RequestDelegate _next;
     private readonly ILogger<BlazorCookieLoginMiddleware> _logger;
+    private readonly IHostEnvironment _environment;
 
-    public BlazorCookieLoginMiddleware(RequestDelegate next, ILogger<BlazorCookieLoginMiddleware> logger)
+    public BlazorCookieLoginMiddleware(RequestDelegate next, ILogger<BlazorCookieLoginMiddleware> logger, IHostEnvironment environment)
     {
         _next = next ?? throw new ArgumentNullException(nameof(next));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _environment = environment ?? throw new ArgumentNullException(nameof(environment));
     }
 
     public async Task Invoke(HttpContext context)
     {
-        // Require the X-Access-Id header on every request. Without it, the app cannot be accessed at all.
         if (!context.Request.Headers.TryGetValue("X-Access-Id", out var accessId) || Microsoft.Extensions.Primitives.StringValues.IsNullOrEmpty(accessId))
         {
-            //_logger.LogWarning("Missing X-Access-Id header; access denied");
-            //context.Response.StatusCode = StatusCodes.Status403Forbidden;
-            //await context.Response.WriteAsync("Access denied.");
-            //return;
+            if (!_environment.IsDevelopment() && !_environment.IsStaging())
+            {
+                _logger.LogWarning("Missing X-Access-Id header; access denied");
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                await context.Response.WriteAsync("Access denied.");
+                return;
+            }
         }
         else
         {
@@ -67,10 +72,9 @@ public class BlazorCookieLoginMiddleware
             }
             else
             {
-                _logger.LogWarning("Login failed for key {Key}", keyGuid);
+                _logger.LogWarning("Login failed");
             }
         }
-
         await _next.Invoke(context);
     }
 

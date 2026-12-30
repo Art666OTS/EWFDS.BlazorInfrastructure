@@ -61,8 +61,8 @@ public class LoginService : ILoginService
             .SetAbsoluteExpiration(TokenExpiration);
 
         _loginCache.Set(key, loginInfo, cacheOptions);
-        _logger.LogInformation("Login attempt registered for user {UserName} with key {Key} (expires in {Seconds}s)", 
-            userName, key, TokenExpiration.TotalSeconds);
+        _logger.LogInformation("Login attempt registered for user {UserName} (expires in {Seconds}s)",
+            userName, TokenExpiration.TotalSeconds);
     }
 
     public bool RemoveLoginAttempt(Guid key)
@@ -70,7 +70,7 @@ public class LoginService : ILoginService
         if (_loginCache.TryGetValue(key, out LoginInfo? info))
         {
             _loginCache.Remove(key);
-            _logger.LogInformation("Login attempt removed for user {UserName} with key {Key}", info?.UserName, key);
+            _logger.LogInformation("Login attempt removed for user {UserName}", info?.UserName);
             return true;
         }
         return false;
@@ -94,7 +94,7 @@ public class LoginService : ILoginService
         // Try to get and remove the login token from cache
         if (!_loginCache.TryGetValue(keyGuid, out LoginInfo? info))
         {
-            _logger.LogWarning("Login key not found or expired: {Key}", keyGuid);
+            _logger.LogWarning("Login key not found or expired");
             return false;
         }
         _loginCache.Remove(keyGuid);
@@ -114,7 +114,7 @@ public class LoginService : ILoginService
 
                 if (activities.Count == 0)
                 {
-                    _logger.LogWarning("No activity found for login key {Key}", keyGuid);
+                    _logger.LogWarning("No activity found for login attempt by user {UserName}", info.UserName);
                     return false;
                 }
 
@@ -132,7 +132,7 @@ public class LoginService : ILoginService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error processing login for key {Key}", keyGuid);
+            _logger.LogError(ex, "Error processing login for user {UserName}", info.UserName);
             return false;
         }
     }
